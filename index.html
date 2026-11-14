@@ -274,6 +274,8 @@ a{color:inherit}
 .desk[data-festa="antr"] .buy{background:linear-gradient(#f6d77f,#cf9f3d);color:var(--antr-ink);box-shadow:0 2px 0 #8a6416,inset 0 1px 0 #fff3c8}
 .desk[data-festa="nost"] .buy{background:var(--n-red);color:#fff;border:2px solid var(--n-brown);box-shadow:3px 3px 0 var(--n-brown)}
 .buy:active{transform:translateY(2px);box-shadow:none}
+.ev-aviso{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13.5px;font-weight:700;line-height:1.35;background:#fff3c4;color:#3b2416;border:2px solid var(--n-brown)}
+.desk[data-festa="antr"] .ev-aviso{background:#fdf1cf;color:var(--antr-ink);border:1px solid var(--antr-gold)}
 .buy.off{background:#cfcfd6!important;color:#55555f!important;box-shadow:none!important;pointer-events:none}
 .ev-empty{padding:28px 16px;text-align:center;opacity:.75}
 .status{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;font-size:11.5px;border-top:1px solid rgba(0,0,0,.12);opacity:.8}
@@ -456,7 +458,7 @@ a{color:inherit}
 <script>
 /* ---------- DADOS ----------
    EVENTOS vem de eventos.json (o robô do Sympla atualiza de hora em hora).
-   AJUSTES vem de ajustes.json (vocês editam: esgotado, últimos ingressos, título, ocultar). */
+   AJUSTES vem de ajustes.json (vocês editam: esgotado, últimos ingressos, título, aviso, ocultar). */
 let ATUALIZADO_EM = null;
 let EVENTOS = [];
 let AJUSTES = {};
@@ -537,6 +539,8 @@ function marcaDe(nome){
 function linkSympla(id){ id = String(id); return "https://www.sympla.com.br/evento__" + (/^s/.test(id) ? parseInt(id.slice(1), 16) : id); }
 function limparTitulo(ev){
   let s = ev.nome;
+  const esgotadoNoNome = /^\s*esgotado\s*!*\s*[-–:]?\s*/i.test(s);   // "ESGOTADO! ..." escrito no nome do Sympla
+  s = s.replace(/^\s*esgotado\s*!*\s*[-–:]?\s*/i, "");
   const estreia = /^\s*estreia\s*:/i.test(s);
   const anos2010 = /nostalgias 2010|especial 2010|anos 2010/i.test(s);
   const reveillon = /r[eé]veillon|ano novo/i.test(s);
@@ -553,7 +557,7 @@ function limparTitulo(ev){
   const cid = escRe(ev.cidade.trim());
   s = s.replace(new RegExp("(?:edi[cç][aã]o\\s+|em\\s+)?" + cid, "i"), "");
   s = s.replace(/(\s*[-–:]\s*){2,}/g, " - ").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").replace(/\s{2,}/g, " ");
-  return { titulo: s, estreia, anos2010, reveillon };
+  return { titulo: s, estreia, anos2010, reveillon, ...(esgotadoNoNome ? {selo:"esgotado"} : {}) };
 }
 function eventosDa(festa){
   const agora = Date.now();
@@ -761,7 +765,8 @@ function corpoIngressos(){
         el("span", {class:"city"}, e.cidade),
         e.titulo ? el("span", {class:"ev-title"}, e.titulo) : null,
         el("span", {class:"ev-meta"}, `${e.local.trim()} · ${hora}`),
-        foot)
+        foot,
+        e.aviso ? el("p", {class:"ev-aviso"}, e.aviso) : null)
     ));
   }
   wrap.append(el("div", {style:"flex:1"}, ul));

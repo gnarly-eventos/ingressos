@@ -1,5 +1,5 @@
 {
- "_como_usar": "Coloque o id do evento (o mesmo do eventos.json, ex.: s36c760) e o que quer mudar. selo: \"esgotado\" ou \"ultimos\". titulo: troca o subtítulo. ocultar: true esconde o evento. Apague a linha para voltar ao normal.",
+ "_como_usar": "Coloque o id do evento (o mesmo do eventos.json, ex.: s36c760) e o que quer mudar. selo: \"esgotado\" ou \"ultimos\". titulo: troca o subtítulo. aviso: frase que aparece embaixo do evento (ex.: venda na portaria). ocultar: true esconde o evento. Apague a linha para voltar ao normal.",
  "_exemplo": {
   "s36c760": {
    "selo": "ultimos"
@@ -11,5 +11,10 @@
    "titulo": "Baile de Formatura"
   }
  },
- "eventos": {}
+ "eventos": {
+  "s36d033": {
+   "selo": "esgotado",
+   "aviso": "Venda na portaria: R$ 60, conforme a lotação da casa. Saiu uma pessoa, entra outra."
+  }
+ }
 }
