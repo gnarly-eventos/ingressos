@@ -42,7 +42,7 @@ async function eventosDaConta(token, n) {
 
 const data = s => !s ? null : /T/.test(s) ? s : s.replace(" ", "T") + "-03:00";
 const sim = v => v === true || v === 1 || v === "1" || v === "true";
-const marca = nome => /night\s*to\s*remember/i.test(nome) ? "antr" : /nostalgias/i.test(nome) ? "nost" : null;
+const marca = nome => /night\s*to\s*remem/i.test(nome) ? "antr" : /nostalgias/i.test(nome) ? "nost" : null;
 
 try {
   const brutos = [];

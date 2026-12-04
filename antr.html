@@ -425,23 +425,26 @@ function linkSympla(id){id=String(id);return "https://www.sympla.com.br/evento__
 function limparTitulo(ev){
   var s=ev.nome,estreia=/^\s*estreia\s*:/i.test(s);
   s=s.replace(/^\s*estreia\s*:\s*/i,"");
-  s=s.replace(/\s*\((?:SAAN|R\.|Rua|Av\.?|Avenida)[^)]*\)/gi,"");
-  s=s.replace(/\s*[-–:]\s*(?:R\.|Rua|Av\.|Avenida)\s.*$/i,"");
+  s=s.replace(/\s*\((?:SAAN|R\.|Rua|Av\.?|Avenida|Al\.|Alameda|Pra[cç]a|Rod\.|Rodovia|Estrada|Travessa)[^)]*\)/gi,"");
+  s=s.replace(/\s*[-–:]\s*(?:R\.|Rua|Av\.|Avenida|Al\.|Alameda|Pra[cç]a|Rod\.|Rodovia|Estrada|Travessa)\s.*$/i,"");
   var local=ev.local.trim();
   if(local)s=s.replace(new RegExp("\\s*[-–]\\s*"+escRe(local)+"\\s*$","i"),"");
   var m=s.match(/\s(?:na|no)\s+([^-–:]+)$/i);
   if(m&&local&&semAcento(local).split(/\s+/)[0].replace(/[^a-z0-9.]/g,"")===semAcento(m[1]).split(/\s+/)[0].replace(/[^a-z0-9.]/g,""))s=s.slice(0,m.index);
   s=s.replace(/\s*[-–]?\s*(?:sexta|s[aá]bado|domingo|quinta|quarta)(?:-feira)?\s*\d{1,2}\/\d{1,2}/i,"");
   s=s.replace(/\s*[-–]\s*(?:sexta|s[aá]bado|domingo|quinta|quarta)(?:-feira)?\s*$/i,"");
+  var dupla=/nostalgias/i.test(s),duasPistas=/duas\s+pistas/i.test(s);
+  if(dupla)s=s.replace(/A Night To Remem\w*/i,"").replace(/Nostalgias 20[01]0(?:\s*A Festa)?/i,"").replace(/\(?\s*duas\s+pistas\s*\)?/i," ").replace(/^\s*(?:&|\+|e|x)\s+/i,"");
   s=s.replace(/^A Night To Remember\s*/i,"");
   s=s.replace(new RegExp("(?:edi[cç][aã]o\\s+|em\\s+)?"+escRe(ev.cidade.trim()),"i"),"");
   s=s.replace(/(\s*[-–:]\s*){2,}/g," - ").replace(/^[\s\-–:]+|[\s\-–:]+$/g,"").replace(/\s{2,}/g," ");
+  if(dupla)s=(duasPistas?"Duas pistas com ":"Com ")+"Nostalgias 2000"+(s?" - "+s:"");
   return {titulo:s,estreia:estreia};
 }
 var EVENTOS=[];
 function prepara(lista,aj){
   var agora=Date.now();
-  return lista.filter(function(e){return e.publicado&&!e.cancelado&&/night\s*to\s*remember/i.test(e.nome)&&new Date(e.fim).getTime()>agora})
+  return lista.filter(function(e){return e.publicado&&!e.cancelado&&/night\s*to\s*remem/i.test(e.nome)&&new Date(e.fim).getTime()>agora})
     .map(function(e){
       var t=limparTitulo(e),a=aj[e.id]||{},ini=new Date(e.inicio);
       return {id:e.id,cidade:e.cidade,local:e.local.trim(),titulo:a.titulo||t.titulo,estreia:t.estreia,selo:a.selo||"",ocultar:a.ocultar,ini:ini.getTime(),
@@ -587,7 +590,7 @@ $("#form-msg").addEventListener("submit",function(e){
 /* ---------- Réveillon (de qualquer festa da casa) em destaque no mural ---------- */
 function pintaVirada(lista,aj){
   var agora=Date.now();
-  var v=lista.filter(function(e){var a=aj[e.id]||{};return e.publicado&&!e.cancelado&&!a.ocultar&&/r[eé]veillon|ano novo/i.test(e.nome)&&!/night\s*to\s*remember/i.test(e.nome)&&new Date(e.fim).getTime()>agora})
+  var v=lista.filter(function(e){var a=aj[e.id]||{};return e.publicado&&!e.cancelado&&!a.ocultar&&/r[eé]veillon|ano novo/i.test(e.nome)&&!/night\s*to\s*remem/i.test(e.nome)&&new Date(e.fim).getTime()>agora})
     .sort(function(a,b){return new Date(a.inicio)-new Date(b.inicio)});
   var box=$("#virada");box.hidden=!v.length;
   box.innerHTML=v.map(function(e){

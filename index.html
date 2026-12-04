@@ -531,13 +531,15 @@ const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /* ---------- eventos: marca, título limpo, link ---------- */
-function marcaDe(nome){
-  if (/night\s*to\s*remember/i.test(nome)) return "antr";
-  if (/nostalgias/i.test(nome)) return "nost";
-  return null; /* Festa do Michael e outras ficam fora */
+/* Evento com as duas festas no nome (ex.: "A Night To Remember & Nostalgias 2000 (DUAS PISTAS)") aparece nas duas. */
+function marcasDe(nome){
+  const m = [];
+  if (/night\s*to\s*remem/i.test(nome)) m.push("antr");
+  if (/nostalgias/i.test(nome)) m.push("nost");
+  return m; /* Festa do Michael e outras ficam fora */
 }
 function linkSympla(id){ id = String(id); return "https://www.sympla.com.br/evento__" + (/^s/.test(id) ? parseInt(id.slice(1), 16) : id); }
-function limparTitulo(ev){
+function limparTitulo(ev, festa){
   let s = ev.nome;
   const esgotadoNoNome = /^\s*esgotado\s*!*\s*[-–:]?\s*/i.test(s);   // "ESGOTADO! ..." escrito no nome do Sympla
   s = s.replace(/^\s*esgotado\s*!*\s*[-–:]?\s*/i, "");
@@ -545,25 +547,31 @@ function limparTitulo(ev){
   const anos2010 = /nostalgias 2010|especial 2010|anos 2010/i.test(s);
   const reveillon = /r[eé]veillon|ano novo/i.test(s);
   s = s.replace(/^\s*estreia\s*:\s*/i, "");
-  s = s.replace(/\s*\((?:SAAN|R\.|Rua|Av\.?|Avenida)[^)]*\)/gi, "");          // endereço entre parênteses
-  s = s.replace(/\s*[-–:]\s*(?:R\.|Rua|Av\.|Avenida)\s.*$/i, "");               // " - R. ...", ": Rua ..."
+  s = s.replace(/\s*\((?:SAAN|R\.|Rua|Av\.?|Avenida|Al\.|Alameda|Pra[cç]a|Rod\.|Rodovia|Estrada|Travessa)[^)]*\)/gi, "");          // endereço entre parênteses
+  s = s.replace(/\s*[-–:]\s*(?:R\.|Rua|Av\.|Avenida|Al\.|Alameda|Pra[cç]a|Rod\.|Rodovia|Estrada|Travessa)\s.*$/i, "");               // " - R. ...", ": Rua ..."
   const local = ev.local.trim();
   if (local) s = s.replace(new RegExp("\\s*[-–]\\s*" + escRe(local) + "\\s*$", "i"), "");
   const m = s.match(/\s(?:na|no)\s+([^-–:]+)$/i);                               // " na B.COOL" se bater com o local
   if (m && local && semAcento(local).split(/\s+/)[0].replace(/[^a-z0-9.]/g,"") === semAcento(m[1]).split(/\s+/)[0].replace(/[^a-z0-9.]/g,"")) s = s.slice(0, m.index);
   s = s.replace(/\s*[-–]?\s*(?:sexta|s[aá]bado|domingo|quinta|quarta)(?:-feira)?\s*\d{1,2}\/\d{1,2}/i, "");
   s = s.replace(/\s*[-–]\s*(?:sexta|s[aá]bado|domingo|quinta|quarta)(?:-feira)?\s*$/i, "");
+  const dupla = marcasDe(ev.nome).length > 1, duasPistas = /duas\s+pistas/i.test(s);
+  if (dupla) s = s.replace(/A Night To Remem\w*/i, "").replace(/Nostalgias 20[01]0(?:\s*A Festa)?/i, "").replace(/\(?\s*duas\s+pistas\s*\)?/i, " ").replace(/^\s*(?:&|\+|e|x)\s+/i, "");
   s = s.replace(/^A Night To Remember\s*/i, "").replace(/^Nostalgias 2000(?:\s*A Festa)?\s*:?\s*/i, "");
   const cid = escRe(ev.cidade.trim());
   s = s.replace(new RegExp("(?:edi[cç][aã]o\\s+|em\\s+)?" + cid, "i"), "");
   s = s.replace(/(\s*[-–:]\s*){2,}/g, " - ").replace(/^[\s\-–:]+|[\s\-–:]+$/g, "").replace(/\s{2,}/g, " ");
+  if (dupla){
+    const outra = festa === "antr" ? "Nostalgias 2000" : "A Night To Remember";
+    s = (duasPistas ? "Duas pistas com " : "Com ") + outra + (s ? " - " + s : "");
+  }
   return { titulo: s, estreia, anos2010, reveillon, ...(esgotadoNoNome ? {selo:"esgotado"} : {}) };
 }
 function eventosDa(festa){
   const agora = Date.now();
   return EVENTOS
-    .filter(e => e.publicado && !e.cancelado && marcaDe(e.nome) === festa && new Date(e.fim).getTime() > agora)
-    .map(e => ({...e, ...limparTitulo(e), ...(AJUSTES[e.id] || {})}))
+    .filter(e => e.publicado && !e.cancelado && marcasDe(e.nome).includes(festa) && new Date(e.fim).getTime() > agora)
+    .map(e => ({...e, ...limparTitulo(e, festa), ...(AJUSTES[e.id] || {})}))
     .filter(e => !e.ocultar)
     .sort((a,b) => new Date(a.inicio) - new Date(b.inicio));
 }
